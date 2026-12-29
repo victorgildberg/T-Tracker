@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Takt">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a4c5c" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0b3440" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>Takt</title>
+<style>
+:root{color-scheme:light dark;--top:#0a4c5c;--bg:#fff;--card:#eef4f5;--ink:#10262d;--dim:#53686f;--line:#c9d8dc;--acc:#0a6377;--on:#fff;--soft:#cfe6ea;--warn:#a8420f}
+@media(prefers-color-scheme:dark){:root{--top:#0b3440;--bg:#0f171b;--card:#1a262c;--ink:#e8eff2;--dim:#9bacb5;--line:#3a4c55;--acc:#6cc5d8;--on:#08232b;--soft:#1d404a;--warn:#ff9d6b}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--top)}
+body{color:var(--ink);font:17px/1.4 ui-rounded,-apple-system,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #ffc857;outline-offset:2px}
+.wrap{width:100%;max-width:440px;margin:auto;padding:0 20px}
+.hero{background:var(--top);color:#fff;padding-top:calc(env(safe-area-inset-top) + 10px)}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:24px}h2{font-size:19px}
+.icon{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center}
+.ring{position:relative;width:min(76vw,300px);aspect-ratio:1;margin:6px auto 0}
+.ring svg{width:100%;height:100%;display:block}
+.ring path{fill:none;stroke-width:13;stroke-linecap:round}
+.t{stroke:#ffffff26}.f{stroke:#ffc857}.f.go{stroke:#ffc857a0}.f.ready{animation:p 2s ease-in-out infinite}
+@keyframes p{50%{opacity:.4}}
+.mid{position:absolute;inset:15%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.mid p{font-size:16px;color:#d3e6ea}
+.mid .big{font-size:46px;font-weight:700;line-height:1.15;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.mid .big.long{font-size:34px}
+.info{text-align:center;color:#d3e6ea;font-size:16px;padding:10px 0 46px;min-height:78px}
+.sheet{background:var(--bg);border-radius:28px 28px 0 0;margin-top:-28px;flex:1;padding:20px 0 calc(env(safe-area-inset-bottom) + 24px)}
+.main{width:100%;min-height:62px;border-radius:31px;background:var(--acc);color:var(--on);font-size:20px;font-weight:700;border:2px solid var(--acc);transition:transform .12s}
+.main.wait{background:none;color:var(--acc)}
+.main:active{transform:scale(.97)}
+.link{color:var(--acc);min-height:44px;font-weight:600}
+.alt{display:block;margin:4px auto 0;padding:0 16px}
+.slots{display:flex;gap:6px;margin:8px 0 24px}
+.slot{flex:1;min-width:0;text-align:center;border-radius:12px;padding:10px 0;font-size:15px;font-variant-numeric:tabular-nums;background:var(--card);color:var(--dim)}
+.slot.on{background:var(--soft);color:var(--ink);font-weight:700}
+.slot.over{color:var(--warn)}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.dim{color:var(--dim);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.day{border-radius:14px;min-height:60px;padding:6px 2px;background:var(--card);border:2px solid var(--card);position:relative}
+.day b{display:block;font-size:18px;line-height:1.3}
+.pips{display:flex;justify-content:center;gap:3px;height:7px;margin-top:4px}
+.pips i{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--dim)}
+.pips i.on{background:var(--acc);border-color:var(--acc)}.pips i.over{background:var(--warn);border-color:var(--warn)}
+.day.done{background:var(--soft);border-color:var(--soft)}.day.today{border-color:var(--acc)}
+.day:disabled{background:none;border-color:var(--line);color:var(--dim)}
+.flag{position:absolute;top:5px;right:5px;width:12px;height:12px;fill:var(--warn)}
+.foot{margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:#10262d;color:#fff;border-radius:26px;padding:4px 8px 4px 20px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 6px 24px #0006}
+.toast button{color:#ffc857;font-weight:700;min-height:44px;padding:0 12px}
+dialog{border:0;background:var(--bg);color:var(--ink);width:100%;max-width:480px;margin:auto auto 0;border-radius:28px 28px 0 0;padding:24px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:85dvh;overflow:auto}
+dialog[open]{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40%)}}
+dialog::backdrop{background:#0008}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+input,textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px}
+textarea{width:100%;margin-top:8px}
+.red{color:var(--warn)}
+.close{width:100%;margin-top:14px;min-height:52px;border-radius:26px;background:var(--soft);font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+<header><h1 id="title">Takt</h1><button class="icon" id="setBtn" aria-label="Indstillinger"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
+<div class="ring"><svg viewBox="0 0 200 200" id="svg" aria-hidden="true"></svg><div class="mid"><p id="lead"></p><p class="big" id="big"></p><p id="sub"></p></div></div>
+<p class="info" id="info"></p>
+</div></div>
+<main class="sheet"><div class="wrap">
+<button class="main" id="log"></button>
+<button class="link alt" id="alt"></button>
+<div class="slots" id="slots"></div>
+<div class="head"><h2>Forløb</h2><span class="dim" id="tot"></span></div>
+<div class="grid" id="grid"></div>
+<p class="dim foot" id="foot"></p>
+</div></main>
+<div class="toast" id="toast" role="status" hidden><span id="toastT"></span><button id="undo">Fortryd</button></div>
+
+<dialog id="dayDlg"><h2 id="dayT"></h2><p class="dim" id="dayP"></p><div id="dayL"></div>
+<div class="row"><input type="time" id="addT" aria-label="Tidspunkt"><button class="link" id="addB">Tilføj</button></div>
+<p class="red" id="dayE" role="alert"></p><button class="close" data-close>Færdig</button></dialog>
+
+<dialog id="setDlg"><h2>Indstillinger</h2>
+<div class="row"><label for="start">Dag 1</label><input type="date" id="start"></div>
+<div class="row"><span>Sikkerhedskopi</span><button class="link" id="copy">Kopiér</button></div>
+<textarea id="imp" rows="2" placeholder="Indsæt kopi her for at gendanne" aria-label="Gendan fra kopi"></textarea>
+<div class="row"><button class="link" id="restore">Gendan</button><button class="link red" id="reset">Slet alt</button></div>
+<p class="dim" id="setM" role="status"></p><button class="close" data-close>Færdig</button></dialog>
+
+<script>
+// [til og med dag, antal pr. dag, minutter imellem (0 = frit)]
+const PLAN=[[3,6,120],[12,5,150],[16,4,180],[20,3,300],[25,2,0]];
+const DAYS=25, MILESTONE=5, ROLL=4; // døgnet skifter kl. 04
+const KEY='takt.v1', $=i=>document.getElementById(i), MIN=6e4;
+let s={start:null,log:[]}, openDay=0;
+const valid=o=>o&&(o.start===null||/^\d{4}-\d\d-\d\d$/.test(o.start))&&Array.isArray(o.log)&&o.log.every(Number.isFinite);
+try{const o=JSON.parse(localStorage.getItem(KEY));if(valid(o))s=o}catch(e){}
+function save(){s.log.sort((a,b)=>a-b);try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){alert('Kunne ikke gemme')}render()}
+const p2=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const at=(day,h=0,m=0)=>{const[y,mo,d]=s.start.split('-').map(Number);return new Date(y,mo-1,d+day-1,h,m)};
+function dayOf(t){const d=new Date(t);d.setHours(d.getHours()-ROLL);d.setHours(0,0,0,0);return Math.round((d-at(1))/864e5)+1}
+const phase=d=>PLAN.find(p=>d<=p[0]);
+const logs=d=>s.log.filter(t=>dayOf(t)===d);
+const target=d=>phase(d)[2]?String(phase(d)[1]):'1-2';
+const every=d=>phase(d)[2]?'1 hver '+String(phase(d)[2]/60).replace('.',',')+'. time, højst '+phase(d)[1]:'1-2 i løbet af dagen';
+
+const set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
+const clock=ms=>{const x=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(x/3600);return(h?h+':'+p2(Math.floor(x/60)%60):Math.floor(x/60))+':'+p2(x%60)};
+function hero(l,b,u,i){set('lead',l);set('big',b);set('sub',u);set('info',i);$('big').classList.toggle('long',b.length>7)}
+function ring(n,full,frac,ready){
+  const g=Math.min(14,144/n),P=a=>{const r=(a-90)*Math.PI/180;return(100+90*Math.cos(r)).toFixed(2)+' '+(100+90*Math.sin(r)).toFixed(2)};
+  let o='';for(let i=0;i<n;i++){
+    const a=i*360/n+g/2,z=(i+1)*360/n-g/2,d=e=>'M'+P(a)+'A90 90 0 '+(e-a>180?1:0)+' 1 '+P(e);
+    o+='<path class="t" d="'+d(z)+'"/>';
+    if(i<full)o+='<path class="f" d="'+d(z)+'"/>';
+    else if(i===full&&frac>0)o+='<path class="f go'+(ready?' ready':'')+'" d="'+d(a+(z-a)*Math.max(.01,frac))+'"/>'}
+  $('svg').innerHTML=o}
+let ringSig='',slotSig='',gridSig='';
+function tick(){
+  const now=Date.now(),d=s.start?dayOf(now):null,active=d>=1&&d<=DAYS;
+  const doRing=(...a)=>{const k=a.join();if(k!==ringSig){ringSig=k;ring(...a)}};
+  let showLog=true,cls='main',txt='Log nu',alt='Log et andet tidspunkt';
+  if(!s.start){set('title','Takt');hero('25 dage','Klar?','','Appen holder styr på tid og antal for dig.');doRing(5,0,0,false);txt='Start i dag';alt='Vælg en anden dag 1'}
+  else if(d<1){set('title','Takt');hero('Starter om',(1-d)+(d===0?' dag':' dage'),at(1).toLocaleDateString('da-DK',{day:'numeric',month:'long'}),'');doRing(5,0,0,false);showLog=false;alt='Skift dag 1'}
+  else if(d>DAYS){set('title','Takt');hero('25 dage','Færdig','','Du er igennem hele forløbet.');doRing(5,5,0,false);showLog=false;alt=''}
+  else{
+    set('title','Dag '+d+' af '+DAYS);
+    const[,max,gap]=phase(d),n=logs(d).length,last=s.log.filter(t=>t<=now).pop(),next=gap&&last?last+gap*MIN:0;
+    const ms=d<MILESTONE?'Skæringsdag om '+(MILESTONE-d)+(MILESTONE-d>1?' dage':' dag'):d===MILESTONE?'Skæringsdag er i dag':'';
+    const info=every(d)+(ms?'. '+ms:'')+'.';
+    if(n>=max){const m=d<DAYS?'I morgen: '+target(d+1):'Sidste dag';hero(n+' af '+max,n>max?'Over maks':'Færdig',m,info);doRing(Math.max(n,max),n,0,false);showLog=false}
+    else if(next>now){hero('Næste om',clock(next-now),'kl. '+hm(next),info);doRing(max,n,Math.round((1-(next-now)/(gap*MIN))*500)/500,false);cls='main wait';txt='Log før tid'}
+    else{hero(n+' af '+target(d),!gap&&n?'Evt. 1 til':'Nu',!gap?'når det passer':'',info);doRing(max,n,gap||!n?1:0,true)}
+  }
+  $('log').hidden=!showLog;if($('log').className!==cls)$('log').className=cls;set('log',txt);set('alt',alt);$('alt').hidden=!alt;
+  const k=[d,s.log.join(),Math.floor(now/MIN)].join('|');if(k!==slotSig){slotSig=k;slots(active?d:0,now)}
+  const q=[s.start,d,s.log.join()].join('|');if(q!==gridSig){gridSig=q;grid(d||0)}
+}
+function slots(d,now){
+  $('slots').innerHTML='';$('slots').hidden=!d;if(!d)return;
+  const[,max,gap]=phase(d),L=logs(d),last=s.log.filter(t=>t<=now).pop(),end=at(d+1,ROLL).getTime();
+  let t=Math.max(gap&&last?last+gap*MIN:0,now);
+  for(let i=0;i<Math.max(max,L.length);i++){
+    const e=document.createElement('div');e.className='slot';
+    if(i<L.length){e.classList.add('on');if(i>=max)e.classList.add('over');e.textContent=hm(L[i])}
+    else if(!gap)e.textContent=i?'evt.':'i dag';
+    else{e.textContent=t<end?hm(t):'–';t+=gap*MIN}
+    $('slots').append(e)}}
+function grid(cur){$('grid').innerHTML='';
+  const tot=s.start?s.log.filter(t=>{const x=dayOf(t);return x>0&&x<=DAYS}).length:0;
+  set('tot',tot?tot+' logget i alt':'');set('foot',s.start&&cur>0?'Tryk på en dag for at se eller rette den. Flaget er skæringsdagen.':'Prikkerne viser dagens antal. Flaget er skæringsdagen.');
+  for(let d=1;d<=DAYS;d++){
+  const b=document.createElement('button'),n=s.start?logs(d).length:0,max=phase(d)[1];
+  b.className='day'+(d===cur?' today':'')+(n>=(phase(d)[2]?max:1)?' done':'');
+  b.disabled=d>cur;b.setAttribute('aria-label','Dag '+d+', '+n+' af '+target(d));
+  b.innerHTML='<b>'+d+'</b><span class="pips">'+Array.from({length:Math.min(7,Math.max(max,n))},(_,i)=>'<i class="'+(i<n?i>=max?'over':'on':'')+'"></i>').join('')+'</span>'+(d===MILESTONE?'<svg class="flag" viewBox="0 0 12 12"><path d="M2 0h1.5v1H11L8.5 4 11 7H3.500v5H2z"/></svg>':'');
+  b.onclick=()=>openD(d);$('grid').append(b)}}
+function openD(d){openDay=d;dayView();$('addT').value=d===dayOf(Date.now())?hm(Date.now()):'12:00';$('dayDlg').showModal()}
+const render=tick;
+function dayView(){
+  $('dayT').textContent='Dag '+openDay+', '+at(openDay).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+  $('dayP').textContent=every(openDay);$('dayL').innerHTML='';$('dayE').textContent='';
+  logs(openDay).forEach(t=>{const r=document.createElement('div');r.className='row';r.innerHTML='<span>'+hm(t)+'</span>';
+    const x=document.createElement('button');x.className='link red';x.textContent='Slet';x.setAttribute('aria-label','Slet '+hm(t));
+    x.onclick=()=>{s.log.splice(s.log.indexOf(t),1);save();dayView()};r.append(x);$('dayL').append(r)})}
+$('addB').onclick=()=>{const v=$('addT').value;if(!v)return;const[h,m]=v.split(':').map(Number);
+  const t=at(openDay+(h<ROLL?1:0),h,m).getTime();
+  if(t>Date.now()){$('dayE').textContent='Tidspunktet er ikke nået endnu.';return}
+  if(s.log.some(x=>Math.floor(x/MIN)===Math.floor(t/MIN))){$('dayE').textContent='Det tidspunkt er allerede logget.';return}
+  s.log.push(t);save();dayView()};
+let lock=0;
+let toastId;
+$('log').onclick=()=>{const n=Date.now();if(n-lock<1200)return;lock=n;
+  if(!s.start){const d=new Date(n);d.setHours(d.getHours()-ROLL);s.start=iso(d);save();return}
+  s.log.push(n);save();$('toastT').textContent='Logget kl. '+hm(n);$('toast').hidden=false;
+  $('undo').onclick=()=>{const i=s.log.indexOf(n);if(i>=0)s.log.splice(i,1);$('toast').hidden=true;lock=0;save()};
+  clearTimeout(toastId);toastId=setTimeout(()=>$('toast').hidden=true,7000)};
+$('alt').onclick=()=>{const d=s.start?dayOf(Date.now()):0;d>0&&d<=DAYS?openD(d):$('setBtn').click()};
+$('setBtn').onclick=()=>{$('start').value=s.start||'';$('setM').textContent='';armed=false;$('reset').textContent='Slet alt';$('setDlg').showModal()};
+$('start').onchange=e=>{if(e.target.value){s.start=e.target.value;save()}};
+$('copy').onclick=async()=>{const j=JSON.stringify(s);try{await navigator.clipboard.writeText(j);$('setM').textContent='Kopieret. Gem den fx i Noter.'}catch(e){$('imp').value=j;$('setM').textContent='Markér og kopiér teksten i feltet.'}};
+$('restore').onclick=()=>{try{const o=JSON.parse($('imp').value);if(!valid(o))throw 0;s={start:o.start,log:o.log};save();$('imp').value='';$('start').value=s.start||'';$('setM').textContent='Gendannet.'}catch(e){$('setM').textContent='Teksten er ikke en gyldig kopi.'}};
+let armed=false;
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tryk igen for at slette';return}
+  s={start:null,log:[]};save();armed=false;$('reset').textContent='Slet alt';$('start').value='';$('setM').textContent='Alt er slettet.'};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+setInterval(tick,1000);render();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
